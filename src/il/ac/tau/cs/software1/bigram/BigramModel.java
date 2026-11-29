@@ -190,9 +190,22 @@ public class BigramModel {
      * @pre: each two words in the sentence are separated with a single space
      * @post: if sentence is probable, according to the model, $ret = true, else, $ret = false
      */
-    public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+    public boolean isLegalSentence(String sentence) {
+        if (sentence.isEmpty()) {
+            return true;
+        }
+        String[] words = sentence.split(" ");
+        if (words.length == 1) {
+            return findIndex(mVocabulary, words[0]) != ELEMENT_NOT_FOUND;
+        }
+        for (int i = 0; i < words.length - 1; i++) {
+            int currIndex = findIndex(mVocabulary, words[i]);
+            int nextIndex = findIndex(mVocabulary, words[i + 1]);
+            if ((currIndex == ELEMENT_NOT_FOUND || nextIndex == ELEMENT_NOT_FOUND || mBigramCounts[currIndex][nextIndex] == 0)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     ///////////////////////////////////////////////////////////////////////////
