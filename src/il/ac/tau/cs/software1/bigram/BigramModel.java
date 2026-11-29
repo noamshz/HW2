@@ -158,10 +158,32 @@ public class BigramModel {
     /*
      * @pre: fileName is a legal file path
      */
-    public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+    public void loadModel(String fileName) throws IOException {
+        BufferedReader vocReader = new BufferedReader(new FileReader(new File(fileName + VOC_FILE_SUFFIX)));
+        String firstLine = vocReader.readLine();
+        int numWords = Integer.parseInt(firstLine.split(" ")[0]);
+        mVocabulary = new String[numWords];
+        String vocLine;
+        int i = 0;
+        while ((vocLine = vocReader.readLine()) != null) {
+            String[] splitLine = vocLine.split(",");
+            mVocabulary[i] = splitLine[1];
+            i++;
+        }
+        vocReader.close();
+        mBigramCounts = new int[numWords][numWords]; 
+        BufferedReader countsReader = new BufferedReader(new FileReader(new File(fileName + COUNTS_FILE_SUFFIX)));
+        String countLine;
+        while ((countLine = countsReader.readLine()) != null) {
+            String[] splitLine = countLine.split(":");
+            String[] indices = splitLine[0].split(",");
+            int index1 = Integer.parseInt(indices[0]);
+            int index2 = Integer.parseInt(indices[1]);
+            int count = Integer.parseInt(splitLine[1]);
+            mBigramCounts[index1][index2] = count;
+        }
+        countsReader.close();
     }
-
     /*
      * @pre: sentence is in lowercase
      * @pre: the method initModel was called (the language model is initialized)
